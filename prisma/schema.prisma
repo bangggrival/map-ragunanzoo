@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Location {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  type        String   // "KANDANG" or "FASILITAS"
+  latitude    Float
+  longitude   Float
+  iconUrl     String?  // Optional custom icon
+  imageUrl    String?  // URL foto/gambar hewan
+  audioUrl    String?  // URL suara/audio edukasi
+  feedingTime String?  // Jadwal makan format HH:MM
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model GroupSession {
+  id        String        @id @default(cuid())
+  createdAt DateTime      @default(now())
+  members   GroupMember[]
+}
+
+model GroupMember {
+  id          String       @id @default(cuid())
+  name        String
+  latitude    Float
+  longitude   Float
+  lastUpdated DateTime     @default(now())
+  
+  groupId     String
+  group       GroupSession @relation(fields: [groupId], references: [id], onDelete: Cascade)
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  username  String   @unique
+  password  String
+  role      String   @default("ADMIN")
+  createdAt DateTime @default(now())
+}
+
+model RoutePath {
+  id          String   @id @default(cuid())
+  name        String
+  coordinates Json     // JSON array of [lng, lat] coordinates
+  createdAt   DateTime @default(now())
+}
